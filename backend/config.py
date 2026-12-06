@@ -67,6 +67,7 @@ class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     ENABLE_QUERY_CACHE: bool = True
     CACHE_MAX_SIZE: int = 2000
+    LOW_MEMORY_MODE: bool = bool(os.environ.get("RENDER", ""))
 
     model_config = SettingsConfigDict(
         env_file=".env",

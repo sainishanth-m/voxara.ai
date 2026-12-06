@@ -60,6 +60,8 @@ def get_embedding_model():
     Loads high-performance multilingual embedding model as a thread-safe singleton.
     Configures single-thread execution for low-memory environments.
     """
+    if settings.LOW_MEMORY_MODE:
+        return None
     global _EMBED_MODEL
     if _EMBED_MODEL is None:
         with _INIT_LOCK:
@@ -151,6 +153,9 @@ class QdrantVectorSearcher:
 
     def __init__(self, collection_name: str = "vaani_msmarco_sentence", client: Optional[QdrantClient] = None):
         self.collection_name = collection_name
+        if settings.LOW_MEMORY_MODE:
+            self.client = None
+            return
         self.client = client or get_shared_qdrant_client()
         self._ensure_collection_populated()
 
@@ -236,6 +241,8 @@ class QdrantVectorSearcher:
         """
         Executes dense vector search in Qdrant using cosine similarity.
         """
+        if settings.LOW_MEMORY_MODE or self.client is None:
+            return []
         try:
             query_vector = compute_query_embedding(query)
             if not query_vector or sum(query_vector) == 0.0:

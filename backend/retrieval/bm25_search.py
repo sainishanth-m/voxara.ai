@@ -77,7 +77,7 @@ class IndicBM25Searcher:
             if not self.load():
                 return []
 
-        query_tokens = indic_tokenize(query, remove_stopwords=False)
+        query_tokens = indic_tokenize(query, remove_stopwords=True) or indic_tokenize(query, remove_stopwords=False)
         if not query_tokens:
             return []
 

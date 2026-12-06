@@ -6,6 +6,8 @@ _FLASHRANK_CLIENT = None
 
 
 def get_reranker_client():
+    if settings.LOW_MEMORY_MODE:
+        return "heuristic"
     global _FLASHRANK_CLIENT
     if _FLASHRANK_CLIENT is None:
         try:
@@ -77,13 +79,23 @@ class CrossEncoderReranker:
                 print(f"[WARN] FlashRank rerank failure: {e}")
 
         # Heuristic scoring fallback
+        stop_words = {
+            "what", "is", "are", "the", "a", "an", "of", "in", "on", "to", "for",
+            "does", "do", "did", "mean", "terms", "about", "tell", "me", "who",
+            "won", "when", "where", "why", "how", "can", "you", "and", "or",
+            "definition", "meaning", "explain", "describe"
+        }
+        import re
+        query_terms = {w for w in re.findall(r"\w+", query.lower()) if w not in stop_words and len(w) > 1}
         for c in candidate_subset:
-            base_score = c.get("score", 0.5)
-            # Boost score if query terms exist directly in passage text
-            query_words = set(query.lower().split())
-            text_words = set(c["text"].lower().split())
-            overlap = len(query_words.intersection(text_words)) / max(1, len(query_words))
-            c["rerank_score"] = round(0.7 * base_score + 0.3 * overlap, 4)
+            base_score = float(c.get("score", 0.0))
+            text_terms = set(re.findall(r"\w+", c["text"].lower()))
+            if query_terms:
+                overlap = len(query_terms.intersection(text_terms)) / len(query_terms)
+            else:
+                overlap = 0.0
+            boost = 0.25 if overlap >= 0.5 else 0.0
+            c["rerank_score"] = min(1.0, round(0.75 * overlap + boost + 0.15 * min(1.0, base_score * 10.0), 4))
             c["score"] = c["rerank_score"]
 
         sorted_docs = sorted(candidate_subset, key=lambda x: x["score"], reverse=True)
