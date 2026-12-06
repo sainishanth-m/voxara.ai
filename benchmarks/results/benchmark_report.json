@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-12-06 21:22:32",
+  "queries_tested": 50,
+  "latency_metrics": {
+    "rag_pipeline": {
+      "p50_ms": 1877.8,
+      "p70_ms": 2887.48,
+      "p90_ms": 4777.32,
+      "p100_ms": 138241.36,
+      "mean_ms": 7257.24,
+      "min_ms": 0.0,
+      "max_ms": 138241.36
+    },
+    "total_system": {
+      "p50_ms": 1971.81,
+      "p70_ms": 2959.72,
+      "p100_ms": 138234.38,
+      "mean_ms": 8089.43
+    },
+    "stage_breakdown_p50_ms": {
+      "queryAnalysis": 0.03,
+      "vectorSearch": 3.75,
+      "bm25Search": 42.59,
+      "fusion": 0.13,
+      "reranking": 434.28,
+      "generation": 1501.06,
+      "grounding": 0.01
+    }
+  },
+  "retrieval_quality": {
+    "recall_at_1_pct": 36.96,
+    "recall_at_3_pct": 41.3,
+    "recall_at_5_pct": 41.3,
+    "mrr": 0.391
+  },
+  "guardrail_quality": {
+    "grounded_answers_pct": 90.0,
+    "refusal_accuracy_pct": 100.0
+  }
+}

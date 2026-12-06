@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: voxara-voice-rag-backend
+    runtime: python
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: HUGGING_FACE_HUB_TOKEN
+        sync: false
+      - key: ANSWER_GENERATION_MODE
+        value: generative
+      - key: SARVAM_STT_MODEL
+        value: saaras:v4
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: FASTEMBED_CACHE_PATH
+        value: ./data/models
